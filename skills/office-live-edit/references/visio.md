@@ -142,18 +142,36 @@ shp.Cells("ShdwPattern").FormulaU = "0"     # 0 = 无阴影
 
 ## 修改文字格式
 
+**用 `CellsU` 按单元格名访问，不要用 `CellsSRC(1, 0, n)`。** 这是实测踩出来的区别：
+
 ```python
-# 字体名（"宋体" 这类中文字体必须带引号）
-shp.CellsSRC(1, 0, 0).FormulaU = '"宋体"'
-# 字号
-shp.CellsSRC(1, 0, 1).FormulaU = "14 pt"
-# 加粗
-shp.CellsSRC(1, 0, 2).FormulaU = "1"
-# 文字颜色
-shp.CellsSRC(1, 0, 3).FormulaU = "RGB(30,30,30)"
+# 正确：按名字访问，读写都可靠
+shp.CellsU("Char.Font").FormulaU  = '"宋体"'      # 字体名必须带引号
+shp.CellsU("Char.Size").FormulaU  = "14 pt"      # 字号
+shp.CellsU("Char.Style").FormulaU = "1"          # 1=加粗
+shp.CellsU("Char.Color").FormulaU = "RGB(30,30,30)"
+
+# 错误：这种写法不报错但写不进去，读回来全是空字符串
+shp.CellsSRC(1, 0, 0).FormulaU = '"宋体"'        # ✗
 ```
 
-`CellsSRC(节, 行, 列)`：节 `1`=字符、`3`=段落、`4`=颜色；字符节列 `0`=字体 `1`=字号 `2`=样式 `3`=颜色。
+**为什么 `CellsSRC` 不行**：字符节是多行结构，`CellsSRC(节, 行, 列)` 的行索引要指向真实存在的字符行。新建形状的字符行延迟创建，用 `(1, 0, col)` 访问会拿到空单元格——**赋值不抛异常，但读回来是 `''`，等于白写**。这种「静默失败」比报错更危险，会让人误以为设置成功了。
+
+验证方式：写完立刻回读
+
+```python
+print(shp.CellsU("Char.Font").FormulaU)    # 应输出 '"宋体"'
+```
+
+如果读到 `''`，说明没写进去。
+
+**颜色和几何用 `Cells()` 简写即可**（等价于 `CellsU`）：
+
+```python
+shp.Cells("FillForegnd").FormulaU = "RGB(237,242,247)"
+shp.Cells("LineColor").FormulaU   = "RGB(54,93,141)"
+shp.Cells("LineWeight").FormulaU  = "1.5 pt"
+```
 
 ## 形状位置
 
