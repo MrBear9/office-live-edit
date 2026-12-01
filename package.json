@@ -26,6 +26,8 @@
   ],
   "scripts": {
     "install:codex": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./install.ps1",
+    "install:skill": "node scripts/link-skill.mjs",
+    "install:all": "node scripts/link-skill.mjs && powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./install.ps1",
     "pack": "node scripts/pack.mjs",
     "check": "node scripts/check.mjs",
     "selftest": "python skills/office-live-edit/scripts/selftest.py && python skills/office-live-edit/scripts/selftest_ppt_visio.py",

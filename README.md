@@ -27,12 +27,24 @@ pip install --user pywin32
 
 ### 2. 安装插件
 
+一条命令装好两边：
+
 ```powershell
-cd <本仓库根目录>
-pwsh -File ./install.ps1
+pnpm run install:all
 ```
 
-或者手动：
+它会做两件事：
+1. 把技能挂到 `~/.agents/skills/office-live-edit`——**Codex 和 DSH 都会扫这里**
+2. 注册 Codex 插件并安装
+
+想分开装：
+
+```powershell
+pnpm run install:skill    # 只挂技能（两边都能用，但 Codex 不显示在插件列表）
+pnpm run install:codex    # 只装 Codex 插件
+```
+
+也可以全手动：
 
 ```powershell
 codex plugin marketplace add <本仓库根目录>
@@ -40,6 +52,8 @@ codex plugin add office-live-edit@mrbear9-office
 ```
 
 装完重启 Codex。
+
+> **`pnpm install` 不会安装这个插件。** 那条命令只是装 npm 依赖（本项目零依赖，等于什么也没做）。要装工具用的是上面那几条 `install:*` 脚本。
 
 ### 3. 确认可用
 
@@ -53,30 +67,36 @@ python skills/office-live-edit/scripts/office.py status
 
 Codex 用插件机制，DSH 不用——它只认目录里的 `SKILL.md`。但**同一份 `SKILL.md` 两边通用**，不需要改任何内容。
 
-把技能目录放到 DSH 会扫描的位置即可。推荐 `~/.agents/skills`，因为**这个路径 Codex 和 DSH 都会读**：
+`pnpm run install:all` 或 `pnpm run install:skill` 已经处理好了。原理是把技能目录挂到 `~/.agents/skills`，**这个路径 Codex 和 DSH 都会读**：
+
+| 工具 | 扫描路径 | 说明 |
+|---|---|---|
+| Codex | `$HOME/.agents/skills` | 官方文档列为 USER 范围 |
+| DSH | `~/.agents/skills` | 优先级 500 |
+
+用目录联接（junction）而不是复制，所以 `git pull` 之后两边同时生效，不用手动同步。junction 在 Windows 上创建不需要管理员权限。
+
+放进去就生效，DSH 无需重启。
+
+### 手动挂载
 
 ```powershell
-git clone https://github.com/MrBear9/office-live-edit.git
-Copy-Item .\office-live-edit\skills\office-live-edit "$env:USERPROFILE\.agents\skills\" -Recurse
+node scripts/link-skill.mjs --dry-run   # 先看要做什么
+node scripts/link-skill.mjs             # 实际执行
 ```
 
-放进去就生效，不用重启。
+脚本是幂等的：已存在正确链接时什么都不做；遇到同名**真实目录**会拒绝并退出，不会擅自删除你可能自己放的副本。
 
-想跟仓库保持同步而不是复制，用目录联接（junction）：
-
-```powershell
-cmd /c mklink /J "$env:USERPROFILE\.agents\skills\office-live-edit" `
-  "D:\path\to\office-live-edit\skills\office-live-edit"
-```
-
-DSH 的完整扫描路径与优先级：
+### DSH 的完整扫描路径
 
 | 优先级 | 路径 | 说明 |
 |---|---|---|
 | 100 | `<项目根>\.dsh\skills` | 单项目 |
 | 200 | `<项目根>\.agents\skills` | 单项目，Codex 也读 |
+| 300 | `customSkillDirs` 配置项 | 需改 profile |
 | 400 | `$DSH_HOME\skills` | 跨项目 |
 | 500 | `~\.agents\skills` | 跨项目，**Codex 也读，推荐** |
+
 
 ## 怎么用
 
@@ -117,11 +137,22 @@ DSH 的完整扫描路径与优先级：
 ## 开发
 
 ```powershell
-pnpm run check      # 校验清单和 skill 结构
-pnpm run pack       # 打包成 dist/*.zip
-pnpm run status     # 列出当前打开的 Office 文档
-pnpm run selftest   # 四组件回归测试（会真的开 Office）
+pnpm run check        # 校验清单和 skill 结构
+pnpm run pack         # 打包成 dist/*.zip
+pnpm run status       # 列出当前打开的 Office 文档
+pnpm run selftest     # 四组件回归测试（会真的开 Office）
 ```
+
+安装相关：
+
+```powershell
+pnpm run install:all     # 技能挂载 + Codex 插件，一次装好
+pnpm run install:skill   # 只挂技能
+pnpm run install:codex   # 只装 Codex 插件
+node scripts/link-skill.mjs --dry-run   # 预览挂载动作
+```
+
+注意：**`pnpm install` 与安装本插件无关**。本项目零运行时依赖，那条命令不会把技能或插件装到任何工具里。
 
 ## 已知限制
 
