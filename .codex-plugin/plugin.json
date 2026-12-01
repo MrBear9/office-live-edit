@@ -1,0 +1,39 @@
+{
+  "name": "office-live-edit",
+  "version": "1.0.0",
+  "description": "Edit documents in already-open Microsoft Word, Excel, PowerPoint and Visio windows through COM, saving back to the same file instead of generating new ones.",
+  "skills": "./skills/",
+  "author": {
+    "name": "MrBear9"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/MrBear9/office-live-edit",
+  "keywords": [
+    "office",
+    "word",
+    "excel",
+    "powerpoint",
+    "visio",
+    "com",
+    "windows",
+    "live-edit",
+    "automation"
+  ],
+  "interface": {
+    "displayName": "Office Live Edit",
+    "shortDescription": "就地编辑已打开的 Office 文档，不重新生成文件",
+    "longDescription": "通过 Windows COM 附加到用户已经打开的 Word、Excel、PowerPoint 或 Visio 实例，就地修改内容并保存回原文件。适合需要在当前窗口中看到改动、要求保留原有格式、不希望另存新文件的场景。包含四个组件的完整参考、公共脚本库与自检工具。",
+    "category": "Productivity",
+    "capabilities": [
+      "Write",
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "在已经打开的 Word 里把这段话改成宋体四号",
+      "把当前 Excel 的 B2 单元格改成 92%",
+      "把这页 PPT 的标题换掉，保留正文"
+    ],
+    "brandColor": "#2B579A",
+    "developerName": "MrBear9"
+  }
+}
