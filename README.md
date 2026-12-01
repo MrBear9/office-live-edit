@@ -49,6 +49,35 @@ python skills/office-live-edit/scripts/office.py status
 
 它会列出当前开着的 Office 文档。看到内容就说明通了。
 
+## 在 DeepSeek Harness (DSH) 里使用
+
+Codex 用插件机制，DSH 不用——它只认目录里的 `SKILL.md`。但**同一份 `SKILL.md` 两边通用**，不需要改任何内容。
+
+把技能目录放到 DSH 会扫描的位置即可。推荐 `~/.agents/skills`，因为**这个路径 Codex 和 DSH 都会读**：
+
+```powershell
+git clone https://github.com/MrBear9/office-live-edit.git
+Copy-Item .\office-live-edit\skills\office-live-edit "$env:USERPROFILE\.agents\skills\" -Recurse
+```
+
+放进去就生效，不用重启。
+
+想跟仓库保持同步而不是复制，用目录联接（junction）：
+
+```powershell
+cmd /c mklink /J "$env:USERPROFILE\.agents\skills\office-live-edit" `
+  "D:\path\to\office-live-edit\skills\office-live-edit"
+```
+
+DSH 的完整扫描路径与优先级：
+
+| 优先级 | 路径 | 说明 |
+|---|---|---|
+| 100 | `<项目根>\.dsh\skills` | 单项目 |
+| 200 | `<项目根>\.agents\skills` | 单项目，Codex 也读 |
+| 400 | `$DSH_HOME\skills` | 跨项目 |
+| 500 | `~\.agents\skills` | 跨项目，**Codex 也读，推荐** |
+
 ## 怎么用
 
 在和 Codex 对话时直接说人话，插件会自己匹配：
